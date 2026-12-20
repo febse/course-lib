@@ -17,6 +17,10 @@ def clean(nb):
     if lang:
         for key in LANG_INFO_DROP:
             lang.pop(key, None)
+    # The display name of the kernel differs between machines (the kernel name is kept).
+    kernelspec = meta.get("kernelspec")
+    if kernelspec:
+        kernelspec.pop("display_name", None)
 
     for cell in nb.get("cells", []):
         if cell.get("cell_type") == "code":
