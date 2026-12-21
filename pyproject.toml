@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "course-lib"
-version = "0.2.0"
+version = "0.3.0"
 description = "Shared plot theme and helper scripts for the course books"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -16,6 +16,7 @@ dependencies = [
 [project.scripts]
 course-videos = "course_lib.videos:cli"
 course-strip-metadata = "course_lib.strip_metadata:cli"
+course-strip-bib = "course_lib.strip_bib:cli"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/course_lib"]
