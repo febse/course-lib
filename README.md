@@ -5,7 +5,7 @@ Shared Python code for the course books (`stat`, `ts`, `ta`, ...).
 ## Install
 
 ```bash
-uv add "course-lib @ git+https://github.com/febse/course-lib@v0.3.0"
+uv add "course-lib @ git+https://github.com/febse/course-lib@v0.3.1"
 ```
 
 In a notebook that may run in Colab:
@@ -14,7 +14,7 @@ In a notebook that may run in Colab:
 try:
     from course_lib.plot_theme import *
 except ModuleNotFoundError:
-    %pip install -q "course-lib @ git+https://github.com/febse/course-lib@v0.3.0"
+    %pip install -q "course-lib @ git+https://github.com/febse/course-lib@v0.3.1"
     from course_lib.plot_theme import *
 ```
 

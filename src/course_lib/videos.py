@@ -16,11 +16,13 @@ import yaml
 ROOT = Path.cwd()  # the course repository; set by main(root)
 OUTPUT = "99-Videos.ipynb"
 
-VIDEO = re.compile(r"\{\{<\s*(video|cfvideo)\s+(\S+?)(?:\s[^>]*)?>\}\}")
+VIDEO = re.compile(r"\{\{<\s*(video|cfvideo)\s+(\S+?)(\s[^>]*)?>\}\}")
 HEADING = re.compile(r"^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$")
 VIDEO_BOX = re.compile(r"^:{3,}\s*\{([^}]*#video-[^}]*)\}")
 BOX_ID = re.compile(r"#(video-[\w:.-]+)")
 BOX_TITLE = re.compile(r'title="([^"]+)"')
+FIGURE_BOX = re.compile(r"^:{3,}\s*\{[^}]*#(fig-[\w:.-]+)")
+DIV_CLOSING = re.compile(r"^:{3,}\s*$")
 # Review markers: "(YYY) *old* **new**" or "(YYY) **new**"; only the new text is kept.
 REVIEW_MARK = re.compile(r"\(YYY\)\s*(?:\*(?!\*)[^*]+\*\s*)?\*\*(.+?)\*\*")
 DIV_OPENING = re.compile(r"^:{3,}\s*[^\s:]")
@@ -55,8 +57,8 @@ def chapter_notebooks():
 def find_videos(path):
     """Return (title, heading, anchor, shortcode, video) tuples in document order.
 
-    The title is the one of the surrounding video box or, without it, the heading.
-    The anchor is the id of the box (the video itself) or, without it, the heading's.
+    The title is the one of the surrounding video box, else of the shortcode, else the heading.
+    The anchor is the id of the surrounding video or figure box or, without it, the heading's.
     """
     nb = json.loads((ROOT / path).read_text(encoding="utf-8"))
     found = []
@@ -70,7 +72,7 @@ def find_videos(path):
         # Join shortcodes that are written over several lines.
         text = re.sub(r"\{\{<.*?>\}\}", lambda m: " ".join(m.group(0).split()), text, flags=re.S)
         previous = ""
-        box_title = box_id = None
+        box_title = box_id = figure_id = None
         for line in text.splitlines():
             match = HEADING.match(line)
             # A heading right after an opening ":::{...}" line is a callout title, not a section.
@@ -94,8 +96,15 @@ def find_videos(path):
                     box_title += " (optional)"
                 box_id = BOX_ID.search(box.group(1))
                 box_id = box_id.group(1) if box_id else None
-            for shortcode, video in VIDEO.findall(line):
-                found.append((box_title or heading, heading, box_id or anchor, shortcode, video))
+            figure = FIGURE_BOX.search(line)
+            if figure:
+                figure_id = figure.group(1)
+            elif DIV_CLOSING.match(line):
+                figure_id = None
+            for shortcode, video, attributes in VIDEO.findall(line):
+                own = BOX_TITLE.search(attributes)
+                title = box_title or (own.group(1) if own else heading)
+                found.append((title, heading, box_id or figure_id or anchor, shortcode, video))
                 box_title = box_id = None
             if line.strip():
                 previous = line.strip()
